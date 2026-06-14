@@ -1,0 +1,459 @@
+!DOCTYPE html
+html lang=he dir=rtl
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+    titleהמסלול אל רחוב הציפורים 78title
+    style
+        root {
+            --primary-color #2c3e50;
+            --accent-color #e74c3c;
+            --bg-color #f5f6fa;
+            --card-bg #ffffff;
+            --text-color #333333;
+        }
+
+        body {
+            font-family 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color var(--bg-color);
+            color var(--text-color);
+            margin 0;
+            padding 20px;
+            display flex;
+            flex-direction column;
+            align-items center;
+        }
+
+        h1 {
+            color var(--primary-color);
+            margin-bottom 5px;
+            text-align center;
+            font-size 2.5rem;
+            text-shadow 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size 1.2rem;
+            color #7f8c8d;
+            margin-bottom 20px;
+            text-align center;
+        }
+
+        .game-container {
+            display flex;
+            flex-direction column;
+            width 100%;
+            max-width 1100px;
+            gap 20px;
+        }
+
+         Control Panel 
+        .controls {
+            background var(--card-bg);
+            padding 20px;
+            border-radius 15px;
+            box-shadow 0 4px 15px rgba(0,0,0,0.05);
+            display flex;
+            justify-content space-around;
+            align-items center;
+            flex-wrap wrap;
+            gap 15px;
+        }
+
+        .turn-indicator {
+            font-size 1.4rem;
+            font-weight bold;
+            padding 10px 20px;
+            border-radius 10px;
+            background #edf2f7;
+            border-right 5px solid var(--primary-color);
+        }
+
+        .dice-area {
+            display flex;
+            align-items center;
+            gap 15px;
+        }
+
+        .dice {
+            width 60px;
+            height 60px;
+            background white;
+            border 3px solid var(--primary-color);
+            border-radius 10px;
+            display flex;
+            justify-content center;
+            align-items center;
+            font-size 2rem;
+            font-weight bold;
+            box-shadow 0 4px 6px rgba(0,0,0,0.1);
+            transition transform 0.2s;
+        }
+
+        .dice.rolling {
+            animation wobble 0.3s ease-in-out infinite;
+        }
+
+        @keyframes wobble {
+            0% { transform rotate(0deg); }
+            25% { transform rotate(-15deg); }
+            75% { transform rotate(15deg); }
+            100% { transform rotate(0deg); }
+        }
+
+        button {
+            background-color var(--primary-color);
+            color white;
+            border none;
+            padding 12px 25px;
+            font-size 1.1rem;
+            font-weight bold;
+            border-radius 8px;
+            cursor pointer;
+            transition background 0.2s, transform 0.1s;
+        }
+
+        buttonhover {
+            background-color #34495e;
+        }
+
+        buttonactive {
+            transform scale(0.98);
+        }
+
+        buttondisabled {
+            background-color #bdc3c7;
+            cursor not-allowed;
+        }
+
+         Board Layout 
+        .board {
+            display grid;
+            grid-template-columns repeat(7, 1fr);
+            gap 10px;
+            background #dcdde1;
+            padding 15px;
+            border-radius 15px;
+            box-shadow 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .cell {
+            background white;
+            border-radius 8px;
+            height 100px;
+            position relative;
+            display flex;
+            flex-direction column;
+            justify-content space-between;
+            padding 8px;
+            box-sizing border-box;
+            border 2px solid transparent;
+            transition all 0.3s;
+        }
+
+        .cell-0 { background #ffeaa7; border 2px solid #f1c40f; }
+        .cell-20 { background #2ecc71; border 2px solid #27ae60; color white; }
+
+        .cell-num {
+            font-weight bold;
+            font-size 1.1rem;
+            color #7f8c8d;
+        }
+        .cell-20 .cell-num { color white; }
+
+        .cell-label {
+            font-size 0.8rem;
+            text-align center;
+            font-weight bold;
+        }
+
+        .tokens-container {
+            display flex;
+            gap 4px;
+            justify-content center;
+            flex-wrap wrap;
+            margin-top auto;
+        }
+
+        .token {
+            font-size 1.8rem;
+            transition all 0.3s ease;
+        }
+
+         Question ModalArea 
+        .question-overlay {
+            display none;
+            position fixed;
+            top 0; left 0; width 100%; height 100%;
+            background rgba(0,0,0,0.7);
+            justify-content center;
+            align-items center;
+            z-index 1000;
+        }
+
+        .question-card {
+            background white;
+            padding 30px;
+            border-radius 20px;
+            max-width 600px;
+            width 90%;
+            text-align center;
+            box-shadow 0 10px 30px rgba(0,0,0,0.3);
+            animation scaleUp 0.3s ease-out;
+        }
+
+        @keyframes scaleUp {
+            from { transform scale(0.8); opacity 0; }
+            to { transform scale(1); opacity 1; }
+        }
+
+        .question-topic {
+            color var(--accent-color);
+            font-weight bold;
+            font-size 1.1rem;
+            margin-bottom 10px;
+            text-transform uppercase;
+        }
+
+        .question-text {
+            font-size 1.5rem;
+            line-height 1.6;
+            margin-bottom 25px;
+            color var(--primary-color);
+        }
+
+        .modal-buttons {
+            display flex;
+            justify-content center;
+            gap 20px;
+        }
+
+        .btn-success { background-color #2ecc71; }
+        .btn-successhover { background-color #27ae60; }
+        .btn-fail { background-color #e74c3c; }
+        .btn-failhover { background-color #c0392b; }
+
+         Win Screen 
+        .win-screen {
+            display none;
+            position fixed;
+            top 0; left 0; width 100%; height 100%;
+            background rgba(46, 204, 113, 0.95);
+            color white;
+            flex-direction column;
+            justify-content center;
+            align-items center;
+            z-index 2000;
+            text-align center;
+        }
+
+        .win-screen h2 { font-size 4rem; margin-bottom 10px; }
+        .win-screen p { font-size 2rem; margin-bottom 30px; }
+
+         Responsive adjustment for the board path 
+        @media (max-width 768px) {
+            .board { grid-template-columns repeat(4, 1fr); }
+        }
+    style
+head
+body
+
+    h1🎲 המסלול אל רחוב הציפורים 78h1
+    div class=subtitleמשחק לוח כיתתי ממוחשב המבוסס על ספרו של אורי אורלבdiv
+
+    div class=game-container
+        !-- לוח בקרה עליון --
+        div class=controls
+            div class=turn-indicator id=turnIndicatorתור השחקן 🎒 אלכסdiv
+            div class=dice-area
+                button id=rollBtn onclick=rollDice()הטל קובייה 🎲button
+                div class=dice id=diceDisplay-div
+            div
+            button onclick=resetGame() style=background-color #7f8c8d;איפוס משחק 🔄button
+        div
+
+        !-- לוח המשחק --
+        div class=board id=gameBoard
+            !-- המשבצות ייווצרו באופן דינמי באמצעות ג'אווהסקריפט בסדר נכון למסלול --
+        div
+    div
+
+    !-- חלונית קופצת לשאלות --
+    div class=question-overlay id=questionOverlay
+        div class=question-card
+            div class=question-topic id=questionTopicחלק א' טקטיקות הישרדותdiv
+            div class=question-text id=questionTextכאן תופיע השאלה...div
+            div class=modal-buttons
+                button class=btn-success onclick=handleAnswer(true)ענו נכון! (נשארים במשבצת החדשה) ✅button
+                button class=btn-fail onclick=handleAnswer(false)טעולא ידעו (חוזרים צעד אחורה) ❌button
+            div
+        div
+    div
+
+    !-- מסך ניצחון --
+    div class=win-screen id=winScreen
+        h2 id=winTitle🏆 ניצחון!h2
+        pאבא הגיע! הצלחתם להגיע לרחוב הציפורים 78 ולשרוד!p
+        button onclick=resetGame() style=background-color white; color #2ecc71; font-size 1.5rem; padding 15px 40px;שחקו שוב 🎮button
+    div
+
+    script
+        const questionBank = [
+            { topic חלק א' טקטיקות הישרדות וחוש תושייה, text אלכס צריך להעלות אספקה (אוכל, מים) לקומות העליונות של הבניין ההרוס מבלי שאיש יבחין בו מלמעלה או מלמטה. באיזו שיטה יצירתית הוא משתמש כדי לעשות זאת },
+            { topic חלק א' טקטיקות הישרדות וחוש תושייה, text חורף קשה מגיע אל הגטו ואלכס זקוק לחום כדי לא לקפוא למוות באי שלו. כיצד הוא מצליח להשיג חומרי הסקה ודלק מבלי להסתכן ביציאה לרחובות },
+            { topic חלק ב' הבדידות והחיים במבנה 78, text אלכס מכנה את המפלט שלו בשם אי. אילו תכונות של הדירה ההרוסה הופכות אותה לדומה לאי בודד בלב ים },
+            { topic חלק ב' הבדידות והחיים במבנה 78, text במהלך חודשי הבדידות, אלכס מביט שעות ארוכות דרך החלון אל הצד הפולני. מה מייצג המבט הזה עבורו, ואיזה ניגוד הוא מרגיש לעומת החיים שלו בפנים },
+            { topic חלק ג' הקשר הרגשי עם העכבר שלג, text העכבר שמלווה את אלכס נקרא שלג. מדוע השם הזה יוצר לעיתים קרובות בלבול אצל הקוראים (ואפילו אצל מחשבי AI), ומה האמת על המראה שלו בספר },
+            { topic חלק ג' הקשר הרגשי עם העכבר שלג, text באילו מצבים רגשיים אלכס פונה אל שלג ומדבר אליו מה תפקידו של שלג מעבר להיותו חיית מחמד עבורו },
+            { topic חלק ד' הציפייה הבלתי פוסקת לחזרת האב, text במהלך הסיפור, לאלכס יש הזדמנויות לברוח מהבניין או להצטרף לאנשים אחרים. מהו הטיעון הפנימי שמנצח תמיד ומונע ממנו לעזוב את רחוב הציפורים 78 },
+            { topic חלק ד' הציפייה הבלתי פוסקת לחזרת האב, text כיצד רגע הסיום של הספר מוכיח שהציפייה הבלתי פוסקת של אלכס לא הייתה לחינם }
+        ];
+
+        const players = [
+            { id 0, name אלכס 🎒, icon 🎒, pos 0 },
+            { id 1, name שלג 🐭, icon 🐭, pos 0 },
+            { id 2, name הבנאי 🧱, icon 🧱, pos 0 }
+        ];
+
+        let currentPlayerIdx = 0;
+        let lastDiceRoll = 0;
+        let questionIndex = 0;
+
+        function createBoard() {
+            const boardEl = document.getElementById('gameBoard');
+            boardEl.innerHTML = '';
+            
+            for (let i = 0; i = 20; i++) {
+                const cell = document.createElement('div');
+                cell.className = `cell cell-${i}`;
+                cell.id = `cell-${i}`;
+                
+                let label = '';
+                if (i === 0) label = 'div class=cell-labelהאקציה בגטוdiv';
+                if (i === 20) label = 'div class=cell-labelרחוב הציפורים 78! 🏠div';
+                
+                cell.innerHTML = `
+                    div class=cell-num${i}div
+                    ${label}
+                    div class=tokens-container id=tokens-${i}div
+                `;
+                boardEl.appendChild(cell);
+            }
+            updateTokensOnBoard();
+        }
+
+        function updateTokensOnBoard() {
+            for (let i = 0; i = 20; i++) {
+                document.getElementById(`tokens-${i}`).innerHTML = '';
+            }
+            players.forEach(p = {
+                const container = document.getElementById(`tokens-${p.pos}`);
+                if (container) {
+                    const tokenSpan = document.createElement('span');
+                    tokenSpan.className = 'token';
+                    tokenSpan.innerText = p.icon;
+                    tokenSpan.title = p.name;
+                    container.appendChild(tokenSpan);
+                }
+            });
+        }
+
+        function rollDice() {
+            const rollBtn = document.getElementById('rollBtn');
+            const diceDisplay = document.getElementById('diceDisplay');
+            rollBtn.disabled = true;
+            
+            diceDisplay.classList.add('rolling');
+            
+            let counter = 0;
+            const interval = setInterval(() = {
+                diceDisplay.innerText = Math.floor(Math.random()  6) + 1;
+                counter++;
+                if (counter  6) {
+                    clearInterval(interval);
+                    diceDisplay.classList.remove('rolling');
+                    
+                    lastDiceRoll = Math.floor(Math.random()  6) + 1;
+                    diceDisplay.innerText = lastDiceRoll;
+                    
+                    movePlayer(lastDiceRoll);
+                }
+            }, 80);
+        }
+
+        function movePlayer(steps) {
+            const player = players[currentPlayerIdx];
+            const targetPos = player.pos + steps;
+
+            if (targetPos  20) {
+                alert(`🎲 הטלתם ${steps}! זה גבוה מדי כדי להגיע בדיוק ל-20. התור עובר ללא תנועה.`);
+                nextTurn();
+                return;
+            }
+
+            player.pos = targetPos;
+            updateTokensOnBoard();
+
+            setTimeout(() = {
+                showQuestion();
+            }, 600);
+        }
+
+        function showQuestion() {
+            const q = questionBank[questionIndex];
+            
+            document.getElementById('questionTopic').innerText = q.topic;
+            document.getElementById('questionText').innerText = `שאלה עבור ${players[currentPlayerIdx].name}nn${q.text}`;
+            document.getElementById('questionOverlay').style.display = 'flex';
+            
+            questionIndex = (questionIndex + 1) % questionBank.length;
+        }
+
+        function handleAnswer(isCorrect) {
+            document.getElementById('questionOverlay').style.display = 'none';
+            const player = players[currentPlayerIdx];
+
+            if (isCorrect) {
+                if (player.pos === 20) {
+                    showWinScreen(player);
+                    return;
+                }
+            } else {
+                if (player.pos  0) {
+                    player.pos = player.pos - 1;
+                    alert(`❌ תשובה לא מדויקת. ${player.name} חוזר משבצת אחת אחורה אל משבצת ${player.pos}.`);
+                    updateTokensOnBoard();
+                }
+            }
+
+            nextTurn();
+        }
+
+        function nextTurn() {
+            currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+            document.getElementById('turnIndicator').innerText = `תור השחקן ${players[currentPlayerIdx].name}`;
+            document.getElementById('diceDisplay').innerText = '-';
+            document.getElementById('rollBtn').disabled = false;
+        }
+
+        function showWinScreen(winner) {
+            document.getElementById('winTitle').innerText = `🏆 ${winner.name} ניצחה!`;
+            document.getElementById('winScreen').style.display = 'flex';
+        }
+
+        function resetGame() {
+            players.forEach(p = p.pos = 0);
+            currentPlayerIdx = 0;
+            questionIndex = 0;
+            document.getElementById('turnIndicator').innerText = `תור השחקן ${players[currentPlayerIdx].name}`;
+            document.getElementById('diceDisplay').innerText = '-';
+            document.getElementById('rollBtn').disabled = false;
+            document.getElementById('winScreen').style.display = 'none';
+            document.getElementById('questionOverlay').style.display = 'none';
+            createBoard();
+        }
+
+        window.onload = createBoard;
+    script
+body
+html
